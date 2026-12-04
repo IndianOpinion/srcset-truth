@@ -406,7 +406,9 @@ Terms used below:
 ### 4.12 Audit (before and after)
 
 75. `wp srcset-truth audit <path>` fetches one page of this site (path or
-    full URL on the site's own host only; any other host is refused) with an
+    full URL on the site's own host and port only; any other host, or the
+    same host on another port, is refused; a scheme's default port, written
+    or not, counts as no port) with an
     anonymous request, and reports per image: slot and template if known,
     the declared sizes, the candidate a browser would pick at the given
     viewport, its bytes, the format served, and flags.
@@ -416,7 +418,7 @@ Terms used below:
     for that image's width, in the original format. After: the candidate under
     the emitted sizes, in WebP where the `<source>` offers it. Bytes come from
     the local file size, else from a HEAD request's `Content-Length` on the
-    same host, else are reported as unknown and excluded from totals.
+    same host and port, else are reported as unknown and excluded from totals.
 78. Media conditions supported by the evaluator: `max-width` and `min-width`
     in px, em (16 px) and the `and` combinator; lengths px, vw, em, rem;
     `calc()` with those units and `+ - * /`. Anything else makes that image
@@ -622,8 +624,8 @@ authored sizes; backfill on or off; debug log on or off.
 
 - No visitor data is read or stored. No cookies, no tracking, no external
   calls on page views.
-- The audit command fetches only the site's own host, refuses redirects to
-  other hosts, and uses a short timeout. It runs only in WP-CLI.
+- The audit command fetches only the site's own host and port, refuses
+  redirects to other hosts or ports, and uses a short timeout. It runs only in WP-CLI.
 - Site Health's content-type probe requests one same-site URL.
 - The probe script is printed only for `manage_options` users with a valid
   nonce, and its output goes to the console only.
@@ -782,7 +784,8 @@ message when the encoder is absent.
     added (69, 70).
 64. No cache purge is attempted; the created action fires (71).
 65. Site Health reports a wrong content type as critical (72).
-66. Audit refuses another host and redirects to another host (75, 8).
+66. Audit refuses another host, the same host on another port, and
+    redirects to either (75, 8).
 67. Audit before and after picks match hand-computed choices at 412 px and
     DPR 2 for the worked example in section 1 (76, 77).
 68. Evaluator handles `max-width`, `min-width`, `and`, em, `calc()`; an
