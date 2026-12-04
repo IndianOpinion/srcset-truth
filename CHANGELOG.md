@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- README: the Composer install adds a `vcs` repository entry (with
+  `no-api`, so no GitHub token is needed) until the Packagist listing is
+  live. (#10)
+
 ### Planned
 
 - AVIF as a second `<source>` (deferred from 0.1.0: AVIF encodes are several

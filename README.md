@@ -30,9 +30,14 @@ No Composer is needed at runtime: the plugin ships its own class loader.
 
 ### With Composer
 
+The package is not on Packagist yet; the listing is pending. Until it is, tell Composer where the repository is, then require it:
+
 ```sh
+composer config repositories.srcset-truth '{"type": "vcs", "url": "https://github.com/IndianOpinion/srcset-truth", "no-api": true}'
 composer require indianopinion/srcset-truth
 ```
+
+`"no-api": true` makes Composer read the repository with plain git instead of the GitHub API, so it works without a GitHub token. Without it, anonymous installs fail once GitHub's limit of 60 API calls an hour is used up. Once the package is on Packagist, `composer require indianopinion/srcset-truth` alone will do, and the repository entry can be removed.
 
 With `composer/installers` the package lands in `wp-content/plugins/srcset-truth` (type `wordpress-plugin`).
 
