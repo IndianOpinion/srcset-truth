@@ -12,6 +12,7 @@ use IndianOpinion\SrcsetTruth\Sizes\Compiler;
 use IndianOpinion\SrcsetTruth\Sizes\CoreDefault;
 use IndianOpinion\SrcsetTruth\Sizes\Grammar;
 use IndianOpinion\SrcsetTruth\Tests\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 use function IndianOpinion\SrcsetTruth\compile_sizes;
 
@@ -33,7 +34,7 @@ final class SizesTest extends TestCase
         ];
     }
 
-    /** @dataProvider coreDefaults */
+    #[DataProvider('coreDefaults')]
     public function testT1CoreDefaultIsDetected(string $value): void
     {
         self::assertTrue(CoreDefault::is($value));
@@ -196,7 +197,7 @@ final class SizesTest extends TestCase
         ];
     }
 
-    /** @dataProvider grammar */
+    #[DataProvider('grammar')]
     public function testT21Grammar(string $value, bool $valid): void
     {
         self::assertSame($valid, Grammar::isValid($value), (string) Grammar::check($value));
