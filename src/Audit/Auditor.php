@@ -51,11 +51,35 @@ final class Auditor
         }
     }
 
-    private static function homeHost(): string
+    /**
+     * This site's host, with its port when the port is not the default for
+     * the scheme, for example `example.org` or `example.org:8080`.
+     */
+    private static function homeOrigin(): string
     {
         $home = parse_url((string) home_url('/'));
 
-        return is_array($home) ? strtolower((string) ($home['host'] ?? '')) : '';
+        return is_array($home) ? self::origin($home) : '';
+    }
+
+    /**
+     * Host and non-default port of parsed URL parts, lower case. A port that
+     * is the scheme's default (80 for http, 443 for https) counts as no port,
+     * so `https://example.org:443/` and `http://example.org/` both match a
+     * site at `https://example.org`, while `example.org:8080` does not.
+     *
+     * @param array<string, int|string> $parts
+     */
+    private static function origin(array $parts): string
+    {
+        $host = strtolower((string) ($parts['host'] ?? ''));
+        if ($host === '' || !isset($parts['port'])) {
+            return $host;
+        }
+        $port = (int) $parts['port'];
+        $default = strtolower((string) ($parts['scheme'] ?? '')) === 'http' ? 80 : 443;
+
+        return $port === $default ? $host : $host . ':' . $port;
     }
 
     /**
@@ -74,8 +98,8 @@ final class Auditor
         if (!is_array($parts) || !isset($parts['scheme'], $parts['host']) || !in_array(strtolower($parts['scheme']), ['http', 'https'], true)) {
             throw new AuditFailed('Give a path such as /about/ or a full http(s) URL on this site.');
         }
-        if (strtolower($parts['host']) !== self::homeHost()) {
-            throw new AuditFailed(sprintf('Refusing to fetch %s: the audit only fetches this site (%s).', $parts['host'], self::homeHost()));
+        if (self::origin($parts) !== self::homeOrigin()) {
+            throw new AuditFailed(sprintf('Refusing to fetch %s: the audit only fetches this site (%s).', self::origin($parts), self::homeOrigin()));
         }
 
         return $target;
@@ -114,7 +138,7 @@ final class Auditor
                     $location = (string) home_url($location);
                 }
                 $next = parse_url(str_starts_with($location, '//') ? 'https:' . $location : $location);
-                if (!is_array($next) || strtolower((string) ($next['host'] ?? '')) !== self::homeHost()) {
+                if (!is_array($next) || self::origin($next) !== self::homeOrigin()) {
                     throw new AuditFailed(sprintf('HTTP %d redirect to another host refused: %s', $status, $location));
                 }
                 $url = $location;
@@ -390,7 +414,7 @@ final class Auditor
             $fetch = (string) home_url($url);
         }
         $target = parse_url(str_starts_with($fetch, '//') ? 'https:' . $fetch : $fetch);
-        if (!is_array($target) || strtolower((string) ($target['host'] ?? '')) !== self::homeHost()) {
+        if (!is_array($target) || self::origin($target) !== self::homeOrigin()) {
             return $this->bytes[$url] = null;
         }
         $response = wp_remote_head($fetch, ['timeout' => 5, 'redirection' => 0]);

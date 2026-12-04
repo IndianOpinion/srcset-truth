@@ -6,6 +6,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- The audit compares the port as well as the host when it decides whether a
+  URL is this site's: the page it fetches, redirects it follows and images
+  it sizes with HEAD. A scheme's default port counts as no port. Before, a
+  URL on another port of the same host was treated as this site. (#5)
+
 ### Planned
 
 - AVIF as a second `<source>` (deferred from 0.1.0: AVIF encodes are several
