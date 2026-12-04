@@ -207,9 +207,17 @@ Terms used below:
     parses as a comma-separated list where every entry but the last is a media
     condition in parentheses followed by a length, the last entry is a length
     alone, and an `auto` keyword appears only first. Lengths are a number with
-    `px`, `vw`, `em` or `rem`, or a `calc()` / `min()` / `max()` / `clamp()`
-    expression with balanced parentheses. Lengths in `%` are rejected (they
-    are invalid in `sizes`).
+    any CSS length unit, or a `calc()` / `min()` / `max()` / `clamp()`
+    expression with balanced parentheses whose words are only those units and
+    functions. The units are every length unit in CSS Values and Units
+    Level 4 (absolute: `px`, `cm`, `mm`, `Q`, `in`, `pt`, `pc`; font-relative:
+    `em`, `rem`, `ex`, `rex`, `cap`, `rcap`, `ch`, `rch`, `ic`, `ric`, `lh`,
+    `rlh`; viewport: `vw`, `vh`, `vi`, `vb`, `vmin`, `vmax` and their `sv`,
+    `lv` and `dv` forms) and the container query units of CSS Containment
+    Level 3 (`cqw`, `cqh`, `cqi`, `cqb`, `cqmin`, `cqmax`), case-insensitive.
+    This follows the HTML standard, which allows any length but a percentage
+    in `sizes`. Lengths in `%` are rejected (they are invalid in `sizes`), and
+    so are numbers with no unit and non-length units such as `deg` or `s`.
 23. An invalid spec fails open: the core value is kept, the image is counted
     as invalid, and a debug log line names the template, slot and spec once
     per request.
@@ -418,9 +426,15 @@ Terms used below:
     the local file size, else from a HEAD request's `Content-Length` on the
     same host, else are reported as unknown and excluded from totals.
 78. Media conditions supported by the evaluator: `max-width` and `min-width`
-    in px, em (16 px) and the `and` combinator; lengths px, vw, em, rem;
-    `calc()` with those units and `+ - * /`. Anything else makes that image
-    "unknown" rather than guessed.
+    in px, em (16 px) and the `and` combinator; lengths in absolute units, em
+    and rem (16 px), and the units that are 1% of the viewport width (`vw`,
+    `svw`, `lvw`, `dvw`, the inline-axis `vi` forms, and `cqw` and `cqi`,
+    which in `sizes` have no container and fall back to the viewport);
+    `calc()`, `min()`, `max()` and `clamp()` with those units and
+    `+ - * /`. Height-axis units, `vmin` and `vmax` (the audit has no
+    viewport height) and font-metric units (`ex`, `ch`, `cap`, `ic`, `lh` and
+    root forms) are valid but make that image "unknown". Anything else makes
+    that image "unknown" rather than guessed.
 79. Flags: `unmapped`, `authored` (left alone), `invalid-spec`,
     `no-candidate-near-slot`, `no-sibling`, `not-beneficial`, `lazy-lcp`
     (the LCP candidate is lazy), `unsized` (no width or height).
@@ -718,7 +732,9 @@ message when the encoder is absent.
     accepts `*` as `default` (18, 20).
 20. Compilation runs once per (template, slot, width) per request (21).
 21. Grammar: valid strings pass; `%` lengths, missing default length,
-    misplaced `auto`, unbalanced `calc(`, quotes and angle brackets fail (22, 24).
+    misplaced `auto`, unbalanced `calc(`, quotes and angle brackets fail; every
+    unit in case 22, including `svw`, `dvw`, `lvh` and `cqw`, passes, and
+    `deg`, `s` and unitless numbers fail (22, 24).
 22. An invalid spec keeps the core value and logs (23).
 23. Upload creates siblings for the configured sizes and the main file only
     (25).
@@ -785,8 +801,9 @@ message when the encoder is absent.
 66. Audit refuses another host and redirects to another host (75, 8).
 67. Audit before and after picks match hand-computed choices at 412 px and
     DPR 2 for the worked example in section 1 (76, 77).
-68. Evaluator handles `max-width`, `min-width`, `and`, em, `calc()`; an
-    unsupported condition gives `unknown` (78).
+68. Evaluator handles `max-width`, `min-width`, `and`, em, `calc()`, the
+    width-axis viewport and container units and absolute units; height-axis
+    and font-metric units and an unsupported condition give `unknown` (78).
 69. Each flag appears for a fixture page built to trigger it (79).
 70. JSON output validates against a documented shape; totals are correct;
     exit code 1 on a 404 (80, 81).
