@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Tests use PHPUnit attributes instead of doc-comment tags (four
+  `@dataProvider`, and `@runInSeparateProcess` with `@preserveGlobalState`
+  on the file-mode test), so the suite runs without deprecations on
+  PHPUnit 11 and keeps every case on PHPUnit 12. A new test fails if
+  doc-comment metadata comes back. No change to the plugin.
+
 ### Planned
 
 - AVIF as a second `<source>` (deferred from 0.1.0: AVIF encodes are several
