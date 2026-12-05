@@ -121,6 +121,23 @@ final class AuditTest extends TestCase
         self::assertSame(['no-sibling', 'lazy-lcp'], $this->flagsOf($report, 0));
     }
 
+    public function testAuditReportsTheSameImageWithAndWithoutTheDefaultPort(): void
+    {
+        $this->attachment(7);
+        $plain = (new Auditor())->analyse($this->page($this->cardTag()));
+        $tag = str_replace('https://example.test/', 'https://example.test:443/', $this->cardTag());
+        self::assertStringContainsString(':443/', $tag);
+        $ported = (new Auditor())->analyse($this->page($tag));
+        self::assertSame($plain['images'][0]['flags'], $ported['images'][0]['flags']);
+        foreach (['before', 'after'] as $side) {
+            $want = $plain['images'][0][$side];
+            $got = $ported['images'][0][$side];
+            unset($want['url'], $got['url']);
+            self::assertSame($want, $got, $side);
+        }
+        self::assertSame($plain['totals'] ?? null, $ported['totals'] ?? null);
+    }
+
     public function testT66AuditRefusesOtherHostsAndRedirects(): void
     {
         try {

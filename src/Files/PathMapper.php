@@ -95,6 +95,9 @@ final class PathMapper
     /**
      * Host (lower case, with port) and path. Scheme may be http, https or
      * absent (protocol-relative or root-relative). Other schemes are refused.
+     * The scheme's default port (80 for http, 443 for https and for a
+     * protocol-relative URL) counts as no port, so `example.org:443` and
+     * `example.org` are the same host.
      *
      * @return array{host: string, path: string}|null
      */
@@ -113,7 +116,11 @@ final class PathMapper
         if (!in_array(strtolower($parts['scheme']), ['http', 'https'], true)) {
             return null;
         }
-        $host = strtolower($parts['host']) . (isset($parts['port']) ? ':' . $parts['port'] : '');
+        $host = strtolower($parts['host']);
+        if (isset($parts['port'])) {
+            $default = strtolower($parts['scheme']) === 'http' ? 80 : 443;
+            $host .= $parts['port'] === $default ? '' : ':' . $parts['port'];
+        }
 
         return ['host' => $host, 'path' => $parts['path'] ?? '/'];
     }

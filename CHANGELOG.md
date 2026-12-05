@@ -33,6 +33,11 @@ All notable changes to this project are documented here. The format follows
   URL is this site's: the page it fetches, redirects it follows and images
   it sizes with HEAD. A scheme's default port counts as no port. Before, a
   URL on another port of the same host was treated as this site. (#5)
+- Mapping an image URL to its upload file treats a scheme's default port as
+  no port, so `https://example.org:443/wp-content/uploads/...` and
+  `http://example.org:80/...` are the site's own files. Before, such an image
+  got no WebP `<source>` and the audit reported it differently from the same
+  image written without the port.
 
 ### Planned
 
