@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- Mapping an image URL to its upload file treats a scheme's default port as
+  no port, so `https://example.org:443/wp-content/uploads/...` and
+  `http://example.org:80/...` are the site's own files. Before, such an image
+  got no WebP `<source>` and the audit reported it differently from the same
+  image written without the port.
+
 ### Planned
 
 - AVIF as a second `<source>` (deferred from 0.1.0: AVIF encodes are several

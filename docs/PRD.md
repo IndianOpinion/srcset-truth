@@ -317,6 +317,8 @@ Terms used below:
        non-HTML response.
 52. URL to path mapping accepts the uploads base URL over `http`, `https` and
     protocol-relative forms, and the site URL when it differs only by scheme.
+    A scheme's default port, written or not, counts as no port; any other
+    port is another host.
     The `srcset_truth_url_to_path` filter may map CDN-rewritten URLs back to
     disk paths.
 53. Existence checks are memoised for the request. Each candidate path is
