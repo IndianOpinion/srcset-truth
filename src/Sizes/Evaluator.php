@@ -9,13 +9,15 @@ namespace IndianOpinion\SrcsetTruth\Sizes;
  * audit (PRD case 78).
  *
  * Supported: max-width and min-width in px or em (16 px), joined by "and";
- * lengths in px, vw, em and rem; calc(), min(), max() and clamp() with
- * + - * /. Anything else returns null ("unknown") rather than a guess.
+ * lengths in absolute units, em and rem, and the width-axis viewport and
+ * container units (see Units); calc(), min(), max() and clamp() with
+ * + - * /. Anything else, including height-axis and font-metric units,
+ * returns null ("unknown") rather than a guess.
  * A leading "auto" is skipped: the audit cannot know the laid-out width.
  */
 final class Evaluator
 {
-    private const ROOT_FONT_PX = 16.0;
+    private const ROOT_FONT_PX = Units::ROOT_FONT_PX;
 
     /** @var list<array{0: string, 1: string}> */
     private array $tokens = [];
@@ -113,7 +115,7 @@ final class Evaluator
                 $offset += strlen($m[0]);
                 continue;
             }
-            if (preg_match('/^(\d+(?:\.\d+)?|\.\d+)(px|vw|em|rem)?/i', $rest, $m) === 1) {
+            if (preg_match('/^(\d+(?:\.\d+)?|\.\d+)(' . Units::pattern() . ')?/i', $rest, $m) === 1) {
                 $tokens[] = ['num', $m[0]];
                 $offset += strlen($m[0]);
                 continue;
@@ -272,21 +274,17 @@ final class Evaluator
      */
     private function number(string $token): ?array
     {
-        if (preg_match('/^(\d+(?:\.\d+)?|\.\d+)(px|vw|em|rem)?$/i', $token, $m) !== 1) {
+        if (preg_match('/^(\d+(?:\.\d+)?|\.\d+)(' . Units::pattern() . ')?$/i', $token, $m) !== 1) {
             return null;
         }
         $value = (float) $m[1];
-        $unit = strtolower($m[2] ?? '');
-        switch ($unit) {
-            case '':
-                return [$value, 'num'];
-            case 'px':
-                return [$value, 'len'];
-            case 'vw':
-                return [$value * $this->viewport / 100.0, 'len'];
-            default:
-                return [$value * self::ROOT_FONT_PX, 'len'];
+        $unit = $m[2] ?? '';
+        if ($unit === '') {
+            return [$value, 'num'];
         }
+        $px = Units::toPx($unit, $this->viewport);
+
+        return $px === null ? null : [$value * $px, 'len'];
     }
 
     /**

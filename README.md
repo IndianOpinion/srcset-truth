@@ -158,6 +158,12 @@ All in the `IndianOpinion\SrcsetTruth` namespace:
 
 Slot names are 1 to 40 lower case letters, digits and hyphens; others throw `InvalidSlotName`.
 
+### Lengths
+
+A width map value takes any CSS length except a percentage, as the HTML standard allows in `sizes`: `px`, `em`, `rem`, `vw`, the newer viewport units (`svw`, `lvw`, `dvw` and the `vh`, `vi`, `vb`, `vmin`, `vmax` families), container query units (`cqw` and the rest), absolute units such as `pt`, and font units such as `ch`, alone or inside `calc()`, `min()`, `max()` and `clamp()`. A value that does not parse keeps core's `sizes` and is counted as invalid.
+
+Two things to know. In `sizes` there is no container, so under the CSS Containment specification `cqw` falls back to the small viewport width (`svw`); it never means the width of the image's container. And the audit only knows a viewport width: it evaluates width-based viewport units, `em`, `rem` and absolute units, and reports values built on `vh`, `vmin`, `vmax` or font units such as `ch` as unknown.
+
 ### Template keys
 
 `front`, `home`, `attachment`, `page`, `single-{post_type}`, `taxonomy-{taxonomy}`, `author`, `date`, `archive-{post_type}`, `search`, `404`, otherwise `default`. Lookup falls back: `single-post`, `single`, `default`; `taxonomy-category`, `taxonomy`, `archive`, `default`; `archive-{type}`, `archive`, `default`; anything else, `default`. `*` is an alias for `default`.
