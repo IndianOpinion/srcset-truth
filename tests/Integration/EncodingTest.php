@@ -18,6 +18,8 @@ use IndianOpinion\SrcsetTruth\Markup\FilterMode;
 use IndianOpinion\SrcsetTruth\Plugin;
 use IndianOpinion\SrcsetTruth\Tests\FakeEncoder;
 use IndianOpinion\SrcsetTruth\Tests\TestCase;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 
 /**
  * PRD 4.6: acceptance tests 23 to 36. Real encoder tests are skipped with a
@@ -319,10 +321,8 @@ final class EncodingTest extends TestCase
         umask(0022);
     }
 
-    /**
-     * @runInSeparateProcess
-     * @preserveGlobalState disabled
-     */
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
     public function testT31FileModeFollowsFsChmodFile(): void
     {
         define('FS_CHMOD_FILE', 0640);

@@ -30,7 +30,7 @@ final class Command
      * ## OPTIONS
      *
      * <path-or-url>
-     * : A path such as /news/ or a full URL on this site's own host.
+     * : A path such as /news/ or a full URL on this site's own host and port.
      *
      * [--width=<px>]
      * : Viewport width in CSS px.
