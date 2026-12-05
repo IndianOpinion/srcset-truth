@@ -219,6 +219,40 @@ final class ServingTest extends TestCase
         self::assertNull(PathMapper::urlToPath('https://cdn.test/anything/photo.jpg'), 'outside uploads refused');
     }
 
+    public function testImageWrittenWithTheDefaultPortStillGetsWebp(): void
+    {
+        $this->siblings('large', 'medium_large', 'medium');
+        $tag = str_replace('https://example.test/', 'https://example.test:443/', $this->cardTag());
+        $out = (string) FilterMode::contentImage($tag, '', 7);
+        self::assertStringStartsWith('<picture class="srcset-truth"><source type="image/webp" srcset="', $out);
+        self::assertStringEndsWith($tag . '</picture>', $out);
+    }
+
+    public function testUrlMappingTreatsDefaultPortAsNoPort(): void
+    {
+        $path = $this->uploads . '/2026/11/photo.jpg';
+        // The scheme's default port, written out, is the same origin.
+        self::assertSame($path, PathMapper::urlToPath('https://example.test:443/wp-content/uploads/2026/11/photo.jpg'));
+        self::assertSame($path, PathMapper::urlToPath('http://example.test:80/wp-content/uploads/2026/11/photo.jpg'));
+        self::assertSame($path, PathMapper::urlToPath('//example.test:443/wp-content/uploads/2026/11/photo.jpg'));
+        // Any other port, or the other scheme's default, is another service.
+        self::assertNull(PathMapper::urlToPath('https://example.test:8443/wp-content/uploads/2026/11/photo.jpg'));
+        self::assertNull(PathMapper::urlToPath('https://example.test:80/wp-content/uploads/2026/11/photo.jpg'));
+        self::assertNull(PathMapper::urlToPath('http://example.test:443/wp-content/uploads/2026/11/photo.jpg'));
+
+        // The same holds when the uploads URL itself carries the port.
+        \WPStub::$baseurl = 'https://example.test:443/wp-content/uploads';
+        Plugin::resetRequest();
+        self::assertSame($path, PathMapper::urlToPath('https://example.test/wp-content/uploads/2026/11/photo.jpg'));
+        self::assertNull(PathMapper::urlToPath('https://example.test:8443/wp-content/uploads/2026/11/photo.jpg'));
+
+        // A site on a non-default port matches only that port.
+        \WPStub::$baseurl = 'http://example.test:8080/wp-content/uploads';
+        Plugin::resetRequest();
+        self::assertSame($path, PathMapper::urlToPath('http://example.test:8080/wp-content/uploads/2026/11/photo.jpg'));
+        self::assertNull(PathMapper::urlToPath('http://example.test/wp-content/uploads/2026/11/photo.jpg'));
+    }
+
     public function testT49SameCandidateIsStatOnce(): void
     {
         $this->siblings('large');
