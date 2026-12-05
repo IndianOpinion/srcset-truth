@@ -160,6 +160,21 @@ final class SizesTest extends TestCase
         self::assertSame(self::CARD, Corrector::correct('(max-width: 1024px) 100vw, 1024px', $this->ctx(), false, true)['sizes']);
     }
 
+    public function testModernLengthUnitsCompile(): void
+    {
+        foreach (['92svw', '92dvw', '92lvw', '92cqw', '50lvh', '20vmin'] as $length) {
+            self::assertSame(
+                '(max-width: 767px) ' . $length . ', 380px',
+                compile_sizes('(max-width: 767px) ' . $length . ', 380px')
+            );
+            self::assertSame(
+                '(max-width: 767px) ' . $length . ', 380px',
+                compile_sizes([[767, $length], [null, '380px']])
+            );
+        }
+        self::assertSame('(max-width: 767px) 92svw, min(100dvw, 600px)', compile_sizes('(max-width: 767px) 92svw, 100dvw', 600));
+    }
+
     public function testT19BadListsThrow(): void
     {
         $this->expectException(InvalidSizesSpec::class);
@@ -192,7 +207,25 @@ final class SizesTest extends TestCase
             'unbalanced calc' => ['calc(50vw - 10px, 300px', false],
             'quote' => ['300px"', false],
             'angle' => ['(max-width: 600px) 50vw, 300px<script>', false],
-            'bad unit' => ['300pt', false],
+            'small viewport' => ['(max-width: 767px) 92svw, 380px', true],
+            'dynamic viewport' => ['(max-width: 767px) 92dvw, 380px', true],
+            'large viewport height' => ['(max-width: 767px) 50lvh, 380px', true],
+            'container width' => ['(max-width: 767px) 92cqw, 380px', true],
+            'container min' => ['30cqmin', true],
+            'viewport min' => ['(min-width: 800px) 40vmin, 100vw', true],
+            'inline axis' => ['80vi', true],
+            'absolute units' => ['(max-width: 600px) 6in, 300pt', true],
+            'quarter millimetres' => ['400Q', true],
+            'font metric' => ['(max-width: 600px) 30ch, 40ex', true],
+            'root line height' => ['20rlh', true],
+            'upper case unit' => ['92SVW', true],
+            'calc with modern units' => ['(max-width: 767px) calc(100svw - 2rem), min(100dvw, 1200px)', true],
+            'clamp with container unit' => ['clamp(300px, 50cqi, 800px)', true],
+            'angle unit' => ['300deg', false],
+            'time unit' => ['(max-width: 600px) 2s, 300px', false],
+            'made-up unit' => ['92xvw', false],
+            'unknown word in calc' => ['calc(100svw - 2foo)', false],
+            'unitless' => ['300', false],
             'empty' => ['', false],
         ];
     }

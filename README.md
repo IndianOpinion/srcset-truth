@@ -158,6 +158,12 @@ All in the `IndianOpinion\SrcsetTruth` namespace:
 
 Slot names are 1 to 40 lower case letters, digits and hyphens; others throw `InvalidSlotName`.
 
+### Lengths
+
+A width map value takes any CSS length except a percentage, as the HTML standard allows in `sizes`: `px`, `em`, `rem`, `vw`, the newer viewport units (`svw`, `lvw`, `dvw` and the `vh`, `vi`, `vb`, `vmin`, `vmax` families), container query units (`cqw` and the rest), absolute units such as `pt`, and font units such as `ch`, alone or inside `calc()`, `min()`, `max()` and `clamp()`. A value that does not parse keeps core's `sizes` and is counted as invalid.
+
+Two things to know. In `sizes` there is no container, so under the CSS Containment specification `cqw` falls back to the small viewport width (`svw`); it never means the width of the image's container. And the audit only knows a viewport width: it evaluates width-based viewport units, `em`, `rem` and absolute units, and reports values built on `vh`, `vmin`, `vmax` or font units such as `ch` as unknown.
+
 ### Template keys
 
 `front`, `home`, `attachment`, `page`, `single-{post_type}`, `taxonomy-{taxonomy}`, `author`, `date`, `archive-{post_type}`, `search`, `404`, otherwise `default`. Lookup falls back: `single-post`, `single`, `default`; `taxonomy-category`, `taxonomy`, `archive`, `default`; `archive-{type}`, `archive`, `default`; anything else, `default`. `*` is an alias for `default`.
@@ -194,7 +200,7 @@ wp srcset-truth map [--template=<key>]
 wp srcset-truth remove-siblings --yes [--attachment=<id>]
 ```
 
-`audit` fetches one page of this site (never another host, never a redirect to another host) and reports, per image, the candidate a browser would pick under core's `sizes` in the original format (before) and under the emitted `sizes` in WebP where offered (after), with bytes and flags. The pick rule is the specification's: the smallest candidate whose density reaches the device pixel ratio. Flags: `unmapped`, `authored`, `invalid-spec`, `no-candidate-near-slot` (with the missing width), `no-sibling`, `not-beneficial`, `lazy-lcp`, `unsized`. It exits 1 when the page cannot be fetched or is not HTML.
+`audit` fetches one page of this site (never another host or port, never a redirect to another host or port; a scheme's default port, written or not, counts as no port, so `http://` and `https://` URLs on the site's host both qualify) and reports, per image, the candidate a browser would pick under core's `sizes` in the original format (before) and under the emitted `sizes` in WebP where offered (after), with bytes and flags. The pick rule is the specification's: the smallest candidate whose density reaches the device pixel ratio. Flags: `unmapped`, `authored`, `invalid-spec`, `no-candidate-near-slot` (with the missing width), `no-sibling`, `not-beneficial`, `lazy-lcp`, `unsized`. It exits 1 when the page cannot be fetched or is not HTML.
 
 The audit sends a short-lived signed header (HMAC-SHA256 keyed from the site's salts, valid for at most ten minutes, compared in constant time), so only WP-CLI on the same site can ask for annotations; a visitor cannot. When the page is rendered fresh, images carry a `data-srcset-truth` note with template, slot and status, and the response is marked `private, no-store` and defines `DONOTCACHEPAGE`, so neither a page-cache plugin nor a header-respecting proxy keeps it. If your proxy cache ignores `Cache-Control` and does not key on request headers, exclude requests carrying `X-Srcset-Truth-Audit` from it. A page served from a full-page cache has no notes; the audit then infers what it can.
 
