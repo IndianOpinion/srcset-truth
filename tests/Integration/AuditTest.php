@@ -136,6 +136,60 @@ final class AuditTest extends TestCase
         (new Auditor())->run('/go');
     }
 
+    public function testAuditMatchesPortAsWellAsHost(): void
+    {
+        // Default site at https://example.test: another port on the same host is another site.
+        foreach (['https://example.test:8443/', 'http://example.test:8080/', 'http://example.test:443/'] as $url) {
+            try {
+                Auditor::resolveUrl($url);
+                self::fail($url . ' accepted');
+            } catch (AuditFailed $e) {
+                self::assertStringContainsString('only fetches this site (example.test)', $e->getMessage());
+            }
+        }
+        // A default port, written or not, and either scheme, is still this site.
+        foreach (['https://example.test/a/', 'https://example.test:443/a/', 'http://example.test/a/', 'http://EXAMPLE.test:80/a/'] as $url) {
+            self::assertSame($url, Auditor::resolveUrl($url));
+        }
+
+        // A site on a non-default port matches only that port.
+        \WPStub::$home = 'http://example.test:8080';
+        self::assertSame('http://example.test:8080/a/', Auditor::resolveUrl('http://example.test:8080/a/'));
+        foreach (['http://example.test/a/', 'https://example.test/a/', 'http://example.test:9090/a/'] as $url) {
+            try {
+                Auditor::resolveUrl($url);
+                self::fail($url . ' accepted');
+            } catch (AuditFailed $e) {
+                self::assertStringContainsString('(example.test:8080)', $e->getMessage());
+            }
+        }
+    }
+
+    public function testRedirectToAnotherPortIsRefused(): void
+    {
+        \WPStub::respond('https://example.test/go', 302, '', ['Location' => 'https://example.test:8443/elsewhere']);
+        $this->expectException(AuditFailed::class);
+        $this->expectExceptionMessage('redirect to another host refused');
+        (new Auditor())->run('/go');
+    }
+
+    public function testImageBytesAreNotFetchedFromAnotherPort(): void
+    {
+        $tag = '<img src="https://example.test:8443/a-1024.jpg" width="1024" height="576" '
+            . 'srcset="https://example.test:8443/a-300.jpg 300w, https://example.test:8443/a-1024.jpg 1024w" '
+            . 'sizes="(max-width: 1024px) 100vw, 1024px">';
+        (new Auditor())->analyse($this->page($tag));
+        foreach (\WPStub::$httpLog as $request) {
+            self::assertStringNotContainsString(':8443', $request['url']);
+        }
+
+        \WPStub::respond('https://example.test/a-300.jpg', 200, '', ['Content-Length' => '1234']);
+        \WPStub::respond('https://example.test/a-1024.jpg', 200, '', ['Content-Length' => '5678']);
+        $same = str_replace('example.test:8443', 'example.test', $tag);
+        (new Auditor())->analyse($this->page($same));
+        self::assertNotSame([], \WPStub::$httpLog, 'same-site images are sized with HEAD');
+    }
+
     public function testFetchFollowsSameHostRedirectAndSendsToken(): void
     {
         \WPStub::respond('https://example.test/a', 301, '', ['Location' => '/b']);

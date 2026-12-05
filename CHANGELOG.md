@@ -15,6 +15,10 @@ All notable changes to this project are documented here. The format follows
   font units (`ch`, `ex`, `lh` and so on). Before, a theme using them got
   no correction. The audit evaluates the width-based ones and absolute
   units, and reports the rest as unknown. `300pt` is now valid. (#12)
+- The audit compares the port as well as the host when it decides whether a
+  URL is this site's: the page it fetches, redirects it follows and images
+  it sizes with HEAD. A scheme's default port counts as no port. Before, a
+  URL on another port of the same host was treated as this site. (#5)
 
 ### Planned
 
