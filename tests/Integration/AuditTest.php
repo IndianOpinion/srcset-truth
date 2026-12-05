@@ -60,8 +60,25 @@ final class AuditTest extends TestCase
         self::assertSame(160.0, Evaluator::slotWidth('(max-width: 40em) 20rem, 10em', 700));
         self::assertEqualsWithDelta(174.0, (float) Evaluator::slotWidth('calc(50vw - 2rem)', 412), 0.001);
         self::assertSame(300.0, Evaluator::slotWidth('auto, min(90vw, 300px)', 412));
+        // Width-axis viewport and container units read the viewport width.
+        foreach (['svw', 'lvw', 'dvw', 'vi', 'svi', 'cqw', 'cqi', 'SVW'] as $unit) {
+            self::assertEqualsWithDelta(206.0, (float) Evaluator::slotWidth('(max-width: 767px) 50' . $unit . ', 380px', 412), 0.001, $unit);
+        }
+        self::assertEqualsWithDelta(380.0, (float) Evaluator::slotWidth('(max-width: 767px) 50svw, 380px', 1024), 0.001);
+        self::assertEqualsWithDelta(380.0, (float) Evaluator::slotWidth('calc(100dvw - 2rem)', 412), 0.001);
+        // Absolute units.
+        self::assertEqualsWithDelta(288.0, (float) Evaluator::slotWidth('3in', 412), 0.001);
+        self::assertEqualsWithDelta(400.0, (float) Evaluator::slotWidth('300pt', 412), 0.001);
+        self::assertEqualsWithDelta(96.0, (float) Evaluator::slotWidth('2.54cm', 412), 0.001);
+        self::assertEqualsWithDelta(96.0, (float) Evaluator::slotWidth('101.6Q', 412), 0.001);
+        // Valid, but the audit cannot know them: unknown, not a guess.
+        foreach (['50vh', '50lvh', '50vmin', '50dvmax', '50cqh', '30ch', '40ex', '2lh', '30cap'] as $length) {
+            self::assertNull(Evaluator::slotWidth($length, 412), $length);
+        }
+        self::assertNull(Evaluator::slotWidth('min(50vh, 300px)', 412));
         self::assertNull(Evaluator::slotWidth('(orientation: landscape) 50vw, 100vw', 412));
-        self::assertNull(Evaluator::slotWidth('(max-width: 600px) 50vw, 10cm', 900));
+        self::assertNull(Evaluator::slotWidth('(max-width: 600px) 50vw, 10ch', 900));
+        self::assertEqualsWithDelta(377.953, (float) Evaluator::slotWidth('(max-width: 600px) 50vw, 10cm', 900), 0.001);
     }
 
     public function testPickerRule(): void
@@ -117,6 +134,60 @@ final class AuditTest extends TestCase
         $this->expectException(AuditFailed::class);
         $this->expectExceptionMessage('redirect to another host refused');
         (new Auditor())->run('/go');
+    }
+
+    public function testAuditMatchesPortAsWellAsHost(): void
+    {
+        // Default site at https://example.test: another port on the same host is another site.
+        foreach (['https://example.test:8443/', 'http://example.test:8080/', 'http://example.test:443/'] as $url) {
+            try {
+                Auditor::resolveUrl($url);
+                self::fail($url . ' accepted');
+            } catch (AuditFailed $e) {
+                self::assertStringContainsString('only fetches this site (example.test)', $e->getMessage());
+            }
+        }
+        // A default port, written or not, and either scheme, is still this site.
+        foreach (['https://example.test/a/', 'https://example.test:443/a/', 'http://example.test/a/', 'http://EXAMPLE.test:80/a/'] as $url) {
+            self::assertSame($url, Auditor::resolveUrl($url));
+        }
+
+        // A site on a non-default port matches only that port.
+        \WPStub::$home = 'http://example.test:8080';
+        self::assertSame('http://example.test:8080/a/', Auditor::resolveUrl('http://example.test:8080/a/'));
+        foreach (['http://example.test/a/', 'https://example.test/a/', 'http://example.test:9090/a/'] as $url) {
+            try {
+                Auditor::resolveUrl($url);
+                self::fail($url . ' accepted');
+            } catch (AuditFailed $e) {
+                self::assertStringContainsString('(example.test:8080)', $e->getMessage());
+            }
+        }
+    }
+
+    public function testRedirectToAnotherPortIsRefused(): void
+    {
+        \WPStub::respond('https://example.test/go', 302, '', ['Location' => 'https://example.test:8443/elsewhere']);
+        $this->expectException(AuditFailed::class);
+        $this->expectExceptionMessage('redirect to another host refused');
+        (new Auditor())->run('/go');
+    }
+
+    public function testImageBytesAreNotFetchedFromAnotherPort(): void
+    {
+        $tag = '<img src="https://example.test:8443/a-1024.jpg" width="1024" height="576" '
+            . 'srcset="https://example.test:8443/a-300.jpg 300w, https://example.test:8443/a-1024.jpg 1024w" '
+            . 'sizes="(max-width: 1024px) 100vw, 1024px">';
+        (new Auditor())->analyse($this->page($tag));
+        foreach (\WPStub::$httpLog as $request) {
+            self::assertStringNotContainsString(':8443', $request['url']);
+        }
+
+        \WPStub::respond('https://example.test/a-300.jpg', 200, '', ['Content-Length' => '1234']);
+        \WPStub::respond('https://example.test/a-1024.jpg', 200, '', ['Content-Length' => '5678']);
+        $same = str_replace('example.test:8443', 'example.test', $tag);
+        (new Auditor())->analyse($this->page($same));
+        self::assertNotSame([], \WPStub::$httpLog, 'same-site images are sized with HEAD');
     }
 
     public function testFetchFollowsSameHostRedirectAndSendsToken(): void

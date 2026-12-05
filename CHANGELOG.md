@@ -8,12 +8,31 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- Tests use PHPUnit attributes instead of doc-comment tags (four
+  `@dataProvider`, and `@runInSeparateProcess` with `@preserveGlobalState`
+  on the file-mode test), so the suite runs without deprecations on
+  PHPUnit 11 and keeps every case on PHPUnit 12. A new test fails if
+  doc-comment metadata comes back. No change to the plugin.
 - README: the Composer install now works while the Packagist listing is
   pending. It adds the GitHub repository as a `vcs` source with
   `"no-api": true`, so no GitHub token is needed, and gives the steps that
   put the plugin in the site's plugins folder rather than `vendor/`:
   allowing and requiring `composer/installers`, and `installer-paths` when
   `composer.json` is not in the WordPress root. (#10)
+
+### Fixed
+
+- Sizes values and width maps accept every CSS length unit, not only `px`,
+  `vw`, `em` and `rem`: the small, large and dynamic viewport units (`svw`,
+  `dvw`, `lvh` and the rest), `vi`, `vb`, `vmin`, `vmax`, container query
+  units (`cqw` and the rest), absolute units (`pt`, `cm` and so on) and
+  font units (`ch`, `ex`, `lh` and so on). Before, a theme using them got
+  no correction. The audit evaluates the width-based ones and absolute
+  units, and reports the rest as unknown. `300pt` is now valid. (#12)
+- The audit compares the port as well as the host when it decides whether a
+  URL is this site's: the page it fetches, redirects it follows and images
+  it sizes with HEAD. A scheme's default port counts as no port. Before, a
+  URL on another port of the same host was treated as this site. (#5)
 
 ### Planned
 

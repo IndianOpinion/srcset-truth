@@ -36,6 +36,9 @@ classes, no DNF types, no `true` type, no constants in traits).
 - Typed exceptions, never silent failure, never the `@` operator.
 - No `eval`, no shell. Escape every output; validate every input.
 - Every default is a filter. Add new filters to the README table.
+- Test metadata goes in PHPUnit attributes, for example
+  `#[DataProvider('cases')]`, never in doc-comment tags such as
+  `@dataProvider`: PHPUnit 12 ignores those. A test enforces this.
 - Prose: short sentences, plain words, British spelling. No em dashes.
 
 ## Pull requests

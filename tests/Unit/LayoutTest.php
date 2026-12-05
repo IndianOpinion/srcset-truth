@@ -13,6 +13,7 @@ use IndianOpinion\SrcsetTruth\Layout\TemplateResolver;
 use IndianOpinion\SrcsetTruth\Layout\WidthMap;
 use IndianOpinion\SrcsetTruth\Plugin;
 use IndianOpinion\SrcsetTruth\Tests\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 use function IndianOpinion\SrcsetTruth\current_slot;
 use function IndianOpinion\SrcsetTruth\pop_slot;
@@ -44,9 +45,9 @@ final class LayoutTest extends TestCase
     }
 
     /**
-     * @dataProvider conditionals
      * @param list<string> $flags
      */
+    #[DataProvider('conditionals')]
     public function testT11ConditionalsMapToTemplateKeys(array $flags, string $expected): void
     {
         foreach ($flags as $flag) {

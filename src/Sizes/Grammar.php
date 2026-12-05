@@ -9,7 +9,9 @@ namespace IndianOpinion\SrcsetTruth\Sizes;
  *
  * value     := [ "auto" "," ] { condition length "," } length
  * condition := a media condition wrapped in parentheses, optionally "not"
- * length    := number ( px | vw | em | rem ) | calc() | min() | max() | clamp()
+ * length    := number unit | calc() | min() | max() | clamp()
+ * unit      := any CSS length unit (see Units), for example px, em, rem,
+ *              vw, svw, dvw, lvh, cqw, pt
  *
  * Percentages are refused (they are invalid in sizes), and so is any quote,
  * angle bracket, semicolon, brace or backslash: those are never escaped
@@ -17,8 +19,6 @@ namespace IndianOpinion\SrcsetTruth\Sizes;
  */
 final class Grammar
 {
-    private const LENGTH = '/^(?:\d+|\d*\.\d+)(?:px|vw|em|rem)$/i';
-
     private const FUNC = '/^(calc|min|max|clamp)\((.*)\)$/is';
 
     /**
@@ -160,7 +160,7 @@ final class Grammar
     public static function isLength(string $length): bool
     {
         $length = trim($length);
-        if (preg_match(self::LENGTH, $length) === 1) {
+        if (preg_match('/^(?:\d+|\d*\.\d+)(?:' . Units::pattern() . ')$/i', $length) === 1) {
             return true;
         }
         if (preg_match(self::FUNC, $length, $match) !== 1) {
@@ -176,7 +176,7 @@ final class Grammar
         // Every word inside must be a unit, a nested function or an operator.
         if (preg_match_all('/[a-z]+/i', $inner, $words) > 0) {
             foreach ($words[0] as $word) {
-                if (!in_array(strtolower($word), ['px', 'vw', 'em', 'rem', 'calc', 'min', 'max', 'clamp'], true)) {
+                if (!Units::isUnit($word) && !in_array(strtolower($word), ['calc', 'min', 'max', 'clamp'], true)) {
                     return false;
                 }
             }

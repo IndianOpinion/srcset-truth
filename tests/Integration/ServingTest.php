@@ -12,6 +12,7 @@ use IndianOpinion\SrcsetTruth\Markup\Srcset;
 use IndianOpinion\SrcsetTruth\Markup\Wrapper;
 use IndianOpinion\SrcsetTruth\Plugin;
 use IndianOpinion\SrcsetTruth\Tests\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 use function IndianOpinion\SrcsetTruth\sibling_path;
 use function IndianOpinion\SrcsetTruth\sibling_url;
@@ -163,7 +164,7 @@ final class ServingTest extends TestCase
         ];
     }
 
-    /** @dataProvider skips */
+    #[DataProvider('skips')]
     public function testT47SkipRulesLeaveTagsByteIdentical(string $html): void
     {
         $this->siblings('large', 'main');
