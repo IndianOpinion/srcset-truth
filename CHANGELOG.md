@@ -8,9 +8,12 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
-- README: the Composer install adds a `vcs` repository entry (with
-  `no-api`, so no GitHub token is needed) until the Packagist listing is
-  live. (#10)
+- README: the Composer install now works while the Packagist listing is
+  pending. It adds the GitHub repository as a `vcs` source with
+  `"no-api": true`, so no GitHub token is needed, and gives the steps that
+  put the plugin in the site's plugins folder rather than `vendor/`:
+  allowing and requiring `composer/installers`, and `installer-paths` when
+  `composer.json` is not in the WordPress root. (#10)
 
 ### Planned
 
