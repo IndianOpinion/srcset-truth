@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Tests use PHPUnit attributes instead of doc-comment tags (four
+  `@dataProvider`, and `@runInSeparateProcess` with `@preserveGlobalState`
+  on the file-mode test), so the suite runs without deprecations on
+  PHPUnit 11 and keeps every case on PHPUnit 12. A new test fails if
+  doc-comment metadata comes back. No change to the plugin.
+
 ### Fixed
 
 - Sizes values and width maps accept every CSS length unit, not only `px`,
