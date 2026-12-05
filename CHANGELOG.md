@@ -13,6 +13,12 @@ All notable changes to this project are documented here. The format follows
   on the file-mode test), so the suite runs without deprecations on
   PHPUnit 11 and keeps every case on PHPUnit 12. A new test fails if
   doc-comment metadata comes back. No change to the plugin.
+- README: the Composer install now works while the Packagist listing is
+  pending. It adds the GitHub repository as a `vcs` source with
+  `"no-api": true`, so no GitHub token is needed, and gives the steps that
+  put the plugin in the site's plugins folder rather than `vendor/`:
+  allowing and requiring `composer/installers`, and `installer-paths` when
+  `composer.json` is not in the WordPress root. (#10)
 
 ### Fixed
 
