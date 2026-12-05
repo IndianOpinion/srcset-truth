@@ -60,8 +60,25 @@ final class AuditTest extends TestCase
         self::assertSame(160.0, Evaluator::slotWidth('(max-width: 40em) 20rem, 10em', 700));
         self::assertEqualsWithDelta(174.0, (float) Evaluator::slotWidth('calc(50vw - 2rem)', 412), 0.001);
         self::assertSame(300.0, Evaluator::slotWidth('auto, min(90vw, 300px)', 412));
+        // Width-axis viewport and container units read the viewport width.
+        foreach (['svw', 'lvw', 'dvw', 'vi', 'svi', 'cqw', 'cqi', 'SVW'] as $unit) {
+            self::assertEqualsWithDelta(206.0, (float) Evaluator::slotWidth('(max-width: 767px) 50' . $unit . ', 380px', 412), 0.001, $unit);
+        }
+        self::assertEqualsWithDelta(380.0, (float) Evaluator::slotWidth('(max-width: 767px) 50svw, 380px', 1024), 0.001);
+        self::assertEqualsWithDelta(380.0, (float) Evaluator::slotWidth('calc(100dvw - 2rem)', 412), 0.001);
+        // Absolute units.
+        self::assertEqualsWithDelta(288.0, (float) Evaluator::slotWidth('3in', 412), 0.001);
+        self::assertEqualsWithDelta(400.0, (float) Evaluator::slotWidth('300pt', 412), 0.001);
+        self::assertEqualsWithDelta(96.0, (float) Evaluator::slotWidth('2.54cm', 412), 0.001);
+        self::assertEqualsWithDelta(96.0, (float) Evaluator::slotWidth('101.6Q', 412), 0.001);
+        // Valid, but the audit cannot know them: unknown, not a guess.
+        foreach (['50vh', '50lvh', '50vmin', '50dvmax', '50cqh', '30ch', '40ex', '2lh', '30cap'] as $length) {
+            self::assertNull(Evaluator::slotWidth($length, 412), $length);
+        }
+        self::assertNull(Evaluator::slotWidth('min(50vh, 300px)', 412));
         self::assertNull(Evaluator::slotWidth('(orientation: landscape) 50vw, 100vw', 412));
-        self::assertNull(Evaluator::slotWidth('(max-width: 600px) 50vw, 10cm', 900));
+        self::assertNull(Evaluator::slotWidth('(max-width: 600px) 50vw, 10ch', 900));
+        self::assertEqualsWithDelta(377.953, (float) Evaluator::slotWidth('(max-width: 600px) 50vw, 10cm', 900), 0.001);
     }
 
     public function testPickerRule(): void

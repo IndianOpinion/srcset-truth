@@ -8,6 +8,13 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- Sizes values and width maps accept every CSS length unit, not only `px`,
+  `vw`, `em` and `rem`: the small, large and dynamic viewport units (`svw`,
+  `dvw`, `lvh` and the rest), `vi`, `vb`, `vmin`, `vmax`, container query
+  units (`cqw` and the rest), absolute units (`pt`, `cm` and so on) and
+  font units (`ch`, `ex`, `lh` and so on). Before, a theme using them got
+  no correction. The audit evaluates the width-based ones and absolute
+  units, and reports the rest as unknown. `300pt` is now valid. (#12)
 - The audit compares the port as well as the host when it decides whether a
   URL is this site's: the page it fetches, redirects it follows and images
   it sizes with HEAD. A scheme's default port counts as no port. Before, a
