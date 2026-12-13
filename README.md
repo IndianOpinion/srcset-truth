@@ -252,7 +252,7 @@ JSON shape:
 
 **Does it slow pages down?** No encoding ever happens on a page request. Pages do at most one file check per candidate per request.
 
-**How do I remove everything?** Purge page and CDN caches, run `wp srcset-truth remove-siblings --yes`, then delete the plugin. Uninstall removes settings and state but leaves sibling files, because cached pages may still point at them.
+**How do I remove everything?** Purge page and CDN caches, run `wp srcset-truth remove-siblings --yes`, then delete the plugin. Uninstall removes settings and state (on every site of a multisite network) but leaves sibling files, because cached pages may still point at them.
 
 **Another plugin already serves WebP.** Turn off WebP serving here and keep sizes correction. Tags already inside `<picture>` are never touched.
 

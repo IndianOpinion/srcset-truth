@@ -22,6 +22,11 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- On multisite, uninstall now removes the settings, state, lock, skip
+  ledger, `srcset_truth_backfill` cron event and old post meta on every
+  site, not only the site the uninstall runs on, and a network
+  deactivation clears the cron event on every site. Before, the event
+  stayed scheduled on the other sites (#24).
 - Sizes values and width maps accept every CSS length unit, not only `px`,
   `vw`, `em` and `rem`: the small, large and dynamic viewport units (`svw`,
   `dvw`, `lvh` and the rest), `vi`, `vb`, `vmin`, `vmax`, container query

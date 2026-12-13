@@ -77,9 +77,22 @@ final class Plugin
         Backfill::ensureScheduled();
     }
 
-    public static function deactivate(): void
+    /**
+     * Clear the backfill event. A network deactivation clears it on every
+     * site, since each site schedules its own on init.
+     */
+    public static function deactivate(bool $networkWide = false): void
     {
-        wp_clear_scheduled_hook(Backfill::HOOK);
+        if (!$networkWide || !is_multisite()) {
+            wp_clear_scheduled_hook(Backfill::HOOK);
+
+            return;
+        }
+        foreach (get_sites(['fields' => 'ids', 'number' => 0]) as $site) {
+            switch_to_blog((int) $site);
+            wp_clear_scheduled_hook(Backfill::HOOK);
+            restore_current_blog();
+        }
     }
 
     /**
