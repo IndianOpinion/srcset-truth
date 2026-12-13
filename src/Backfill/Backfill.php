@@ -28,6 +28,8 @@ final class Backfill
 
     private static ?AttachmentSource $source = null;
 
+    private static ?Lock $lock = null;
+
     /** @var (callable(): float)|null */
     private static $clock = null;
 
@@ -204,27 +206,29 @@ final class Backfill
     }
 
     /**
-     * One run at a time. add_option fails when the row exists, which makes
-     * it an atomic test-and-set. A lock past its expiry is broken.
+     * One run at a time, through a lock with an owner token (see Lock). A
+     * lock past its expiry is taken over.
      */
     public static function lock(int $until): bool
     {
-        if (add_option(self::LOCK_OPTION, $until, '', false)) {
-            return true;
-        }
-        $held = get_option(self::LOCK_OPTION, 0);
-        if (is_numeric($held) && (int) $held >= time()) {
-            return false;
-        }
-        Logger::log('Backfill lock had expired; broken.');
-        delete_option(self::LOCK_OPTION);
-
-        return add_option(self::LOCK_OPTION, $until, '', false);
+        return self::lockHandle()->acquire($until);
     }
 
+    /** Release the lock this process holds, and only that one. */
     public static function unlock(): void
     {
-        delete_option(self::LOCK_OPTION);
+        self::lockHandle()->release();
+    }
+
+    /** Tests stand in for another process with their own handle. */
+    public static function setLockHandle(?Lock $lock): void
+    {
+        self::$lock = $lock;
+    }
+
+    private static function lockHandle(): Lock
+    {
+        return self::$lock ??= new Lock(self::LOCK_OPTION);
     }
 
     public static function lockState(): string
@@ -233,7 +237,8 @@ final class Backfill
         if ($held === false) {
             return 'free';
         }
+        $expiry = Lock::expiry($held);
 
-        return is_numeric($held) && (int) $held >= time() ? 'held until ' . gmdate('Y-m-d H:i:s', (int) $held) . ' UTC' : 'expired';
+        return $expiry !== null && $expiry >= time() ? 'held until ' . gmdate('Y-m-d H:i:s', $expiry) . ' UTC' : 'expired';
     }
 }

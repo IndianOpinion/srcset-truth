@@ -22,6 +22,13 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- The backfill lock carries an owner token, so a run that overran its
+  expiry no longer deletes the lock of the run that took over, and a third
+  run cannot start beside it. Taking a free lock is one `INSERT IGNORE`,
+  taking over an expired one is an `UPDATE` that matches the exact expired
+  value, and release deletes the row only if it still holds this run's
+  value. Before, two backfill runs could process the same attachments at
+  once. A lock written by 0.1.0 still expires (#25).
 - Sizes values and width maps accept every CSS length unit, not only `px`,
   `vw`, `em` and `rem`: the small, large and dynamic viewport units (`svw`,
   `dvw`, `lvh` and the rest), `vi`, `vb`, `vmin`, `vmax`, container query

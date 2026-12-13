@@ -6,6 +6,7 @@ require_once __DIR__ . '/../vendor/autoload.php';
 require_once __DIR__ . '/stubs/state.php';
 require_once __DIR__ . '/stubs/wordpress.php';
 require_once __DIR__ . '/stubs/wp-cli.php';
+require_once __DIR__ . '/stubs/wpdb.php';
 
 // The real WordPress HTML API (6.4, the minimum supported), from the
 // johnpbloch/wordpress-core dev dependency.
