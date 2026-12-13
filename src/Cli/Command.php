@@ -224,13 +224,15 @@ final class Command
     }
 
     /**
-     * Encoder, coverage, cursor, last backfill and lock state.
+     * Encoder, coverage, cursor, last backfill and lock state. Takes no
+     * arguments.
      *
      * @param list<string> $args
      * @param array<string, string> $assoc
      */
     public function status(array $args, array $assoc): void
     {
+        self::refuseArguments($args, $assoc);
         $coverage = ['originals' => 0, 'fresh' => 0, 'stale' => 0, 'missing' => 0];
         $source = Backfill::source();
         $below = null;
@@ -329,13 +331,35 @@ final class Command
     }
 
     /**
+     * WP-CLI validates arguments only against a synopsis, and a command with
+     * no options has none, so it would accept any flag silently. Refuse them
+     * the way WP-CLI does for a command with a synopsis.
+     *
+     * @param list<string> $args
+     * @param array<string, mixed> $assoc
+     */
+    private static function refuseArguments(array $args, array $assoc): void
+    {
+        $errors = [];
+        foreach (array_keys($assoc) as $name) {
+            $errors[] = sprintf(' unknown --%s parameter', $name);
+        }
+        if ($args !== []) {
+            $errors[] = sprintf(' too many positional arguments: %s', implode(' ', $args));
+        }
+        if ($errors !== []) {
+            \WP_CLI::error("Parameter errors:\n" . implode("\n", $errors));
+        }
+    }
+
+    /**
      * Remove siblings (files ending ".jpg.webp", ".png.webp", ".gif.webp")
      * next to known attachment files. Never touches originals.
      *
      * ## OPTIONS
      *
-     * --yes
-     * : Confirm.
+     * [--yes]
+     * : Confirm. Required: without it the command only explains what it does.
      *
      * [--attachment=<id>]
      * : Only this attachment.
