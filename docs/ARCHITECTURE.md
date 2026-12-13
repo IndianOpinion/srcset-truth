@@ -195,9 +195,16 @@ newest down with a stored cursor. Delete: `delete_attachment` and
 19. **Animated GIFs** are counted by graphic control extensions before
     decoding, so the frame limit costs no memory. GD never writes animation;
     with GD only, animated GIFs fail with `no-encoder`.
-20. **Lock.** `add_option` fails when the row exists, which makes it an
-    atomic test-and-set without a new table. A lock past its expiry (budget
-    plus 15 s) is deleted and taken again.
+20. **Lock.** One options row holding `<expiry>:<owner token>`, written with
+    single statements and no new table (`Backfill\Lock`). A free lock is
+    taken with `INSERT IGNORE` (won when one row is inserted). A lock past
+    its expiry (budget plus 15 s) is taken over with an `UPDATE` that
+    matches the exact expired value, so only one taker wins. Release
+    deletes the row only if it still holds the value this holder wrote, so
+    a run that overran never deletes its successor's lock. `add_option` is
+    not enough: core checks for the row and then inserts, so two processes
+    can both be told they won. A bare number, as 0.1.0 wrote, is read as an
+    expiry with no owner.
 21. **Upload-time work runs on `wp_update_attachment_metadata` too**, so media
     editor saves and thumbnail regeneration refresh siblings at once; fresh
     siblings cost a stat. `wp_delete_file` removes the sibling of any file

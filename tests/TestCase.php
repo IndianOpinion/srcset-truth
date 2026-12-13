@@ -31,6 +31,9 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase
         EncoderFactory::override(null);
         Backfill::setSource(null);
         Backfill::setClock(null);
+        Backfill::setLockHandle(null);
+        $GLOBALS['wpdb'] = new \WPStubWpdb();
+        $GLOBALS['wpstub_cache'] = [];
         Probe::reset();
         SiblingCreator::$encodes = 0;
         $this->logged = [];
