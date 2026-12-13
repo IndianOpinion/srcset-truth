@@ -355,6 +355,44 @@ function wp_clear_scheduled_hook(string $hook): int
     return $had;
 }
 
+function is_multisite(): bool
+{
+    return WPStub::$multisite;
+}
+
+/**
+ * @param array<string, mixed> $args
+ * @return list<int>
+ */
+function get_sites(array $args = []): array
+{
+    return WPStub::$sites;
+}
+
+function get_current_blog_id(): int
+{
+    return WPStub::$blog;
+}
+
+function switch_to_blog(int $id): bool
+{
+    WPStub::$blogStack[] = WPStub::$blog;
+    WPStub::useBlog($id);
+
+    return true;
+}
+
+function restore_current_blog(): bool
+{
+    $previous = array_pop(WPStub::$blogStack);
+    if ($previous === null) {
+        return false;
+    }
+    WPStub::useBlog($previous);
+
+    return true;
+}
+
 function register_activation_hook(string $file, callable $cb): void
 {
 }

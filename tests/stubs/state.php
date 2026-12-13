@@ -44,6 +44,14 @@ final class WPStub
     public static bool $isAdmin = false;
     public static bool $doingAjax = false;
     public static bool $doingCron = false;
+    public static bool $multisite = false;
+    public static int $blog = 1;
+    /** @var list<int> */
+    public static array $sites = [1];
+    /** @var list<int> */
+    public static array $blogStack = [];
+    /** @var array<int, array{options: array<string, mixed>, cron: array<string, array{time: int, schedule: string}>, postMeta: array<int, array<string, mixed>>}> */
+    public static array $blogData = [];
 
     public static function reset(): void
     {
@@ -69,9 +77,25 @@ final class WPStub
         self::$isAdmin = false;
         self::$doingAjax = false;
         self::$doingCron = false;
+        self::$multisite = false;
+        self::$blog = 1;
+        self::$sites = [1];
+        self::$blogStack = [];
+        self::$blogData = [];
         $GLOBALS['content_width'] = null;
         $_GET = [];
         unset($_SERVER['HTTP_X_SRCSET_TRUTH_AUDIT']);
+    }
+
+    /** Swap the per-site options, cron and post meta for another site's. */
+    public static function useBlog(int $id): void
+    {
+        self::$blogData[self::$blog] = ['options' => self::$options, 'cron' => self::$cron, 'postMeta' => self::$postMeta];
+        $next = self::$blogData[$id] ?? ['options' => [], 'cron' => [], 'postMeta' => []];
+        self::$options = $next['options'];
+        self::$cron = $next['cron'];
+        self::$postMeta = $next['postMeta'];
+        self::$blog = $id;
     }
 
     public static function hookCount(): int
