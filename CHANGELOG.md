@@ -22,6 +22,14 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- `wp srcset-truth remove-siblings --yes` runs again. The synopsis declared
+  `--yes` bare, which WP-CLI cannot parse, so it warned on every run and
+  rejected the flag, while the command refused to run without it; the
+  documented removal could never happen. The synopsis is now `[--yes]`, and
+  the command still refuses without it (#22).
+- `wp srcset-truth status` refuses unknown flags and positional arguments
+  with exit 1, as WP-CLI does for commands with a synopsis. Before, a typo
+  such as `--formt=json` was silently ignored (#23).
 - Sizes values and width maps accept every CSS length unit, not only `px`,
   `vw`, `em` and `rem`: the small, large and dynamic viewport units (`svw`,
   `dvw`, `lvh` and the rest), `vi`, `vb`, `vmin`, `vmax`, container query
